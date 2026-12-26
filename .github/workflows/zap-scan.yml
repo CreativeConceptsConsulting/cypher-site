@@ -1,0 +1,33 @@
+# ZAP baseline (passive) security scan for CYPHER — runs in GitHub's cloud.
+# Run it from the repo's Actions tab → "ZAP security scan" → "Run workflow".
+# Results: open the finished run → Summary → download the zap-app / zap-site artifacts.
+name: ZAP security scan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scan the app (workspace.cypher360.app)
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: 'https://workspace.cypher360.app'
+          cmd_options: '-a -j'          # -a: extra passive checks, -j: AJAX spider for the single-page app
+          allow_issue_writing: false    # don't open GitHub issues; just produce the report
+          fail_action: false
+          artifact_name: zap-app
+
+      - name: Scan the website (cypher360.app)
+        if: always()
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: 'https://cypher360.app'
+          cmd_options: '-a'
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-site
